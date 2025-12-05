@@ -1,1 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bay Service Coaching App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f3f4f6;
+      color: #111827;
+    }
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+    }
+    h2 {
+      font-size: 1.1rem;
+      margin: 12px 0 4px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    label {
+      font-size: 0.85rem;
+    }
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 0.9rem;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      box-sizing: border-box;
+    }
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+    .inline-field {
+      flex: 1;
+      min-width: 120px;
+    }
+    .category-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .question {
+      border-top: 1px solid #e5e7eb;
+      padding-top: 6px;
+      margin-top: 6px;
+    }
+    .question-text {
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+    .answers {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+    }
+    .answers label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .notes-input {
+      font-size: 0.8rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-green {
+      background-color: #bbf7d0;
+      color: #166534;
+    }
+    .badge-yellow {
+      background-color: #fef9c3;
+      color: #854d0e;
+    }
+    .badge-red {
+      background-color: #fecaca;
+      color: #991b1b;
+    }
+    .badge-gray {
+      background-color: #e5e7eb;
+      color: #374151;
+    }
+    .score-text {
+      font-size: 0.85rem;
+    }
+    .footer-note {
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      background: #2563eb;
+      color: white;
+      font-weight: 500;
+    }
+    button:active {
+      background: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Bay Service Coaching App</h1>
+    <div class="footer-note">
+      Fill this out during bay walks to score service and coach associates.
+    </div>
 
+    <!-- HEADER INFO -->
+    <div class="card">
+      <h2>Audit Details</h2>
+      <div class="row">
+        <div class="inline-field">
+          <label>Associate</label>
+          <input type="text" id="associate" />
+        </div>
+        <div class="inline-field">
+          <label>Auditor / Coach</label>
+          <input type="text" id="coach" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="inline-field">
+          <label>Date</label>
+          <input type="text" id="date" placeholder="MM/DD/YYYY" />
+        </div>
+        <div class="inline-field">
+          <label>Bay #</label>
+          <input type="text" id="bay" />
+        </div>
+        <div class="inline-field">
+          <label>Department</label>
+          <select id="department">
+            <option>Tools</option>
+            <option>Storage & Organization</option>
+            <option>Rough Plumbing</option>
+            <option>Rough Electrical</option>
+            <option>Paint</option>
+            <option>Outside Lawn & Garden</option>
+            <option>Inside Lawn & Garden</option>
+            <option>OPE</option>
+            <option>Millwork</option>
+            <option>Lumber</option>
+            <option>Lighting</option>
+            <option>Home Fashions</option>
+            <option>Hardware</option>
+            <option>Flooring</option>
+            <option>Flex</option>
+            <option>Fashion Plumbing</option>
+            <option>Cleaning</option>
+            <option>Cash Wrap / Front End</option>
+            <option>Cabinets & Countertops</option>
+            <option>Building Materials</option>
+            <option>Appliances</option>
+            <option>General Merchandising</option>
+            <option>General Pricing</option>
+          </select>
+        </div>
+      </div>
+      <div class="footer-note">
+        Scoring key: Green ≥ 90%, Yellow 80–89%, Red &lt; 80%.
+      </div>
+    </div>
+
+    <!-- SCORE SUMMARY -->
+    <div class="card" id="summaryCard">
+      <h2>Score Summary</h2>
+      <div id="scoreSummary" class="score-text">
+        Answer some questions below to calculate scores.
+      </div>
+    </div>
+
+    <!-- CATEGORIES WILL BE INSERTED HERE -->
+    <div id="categoriesContainer"></div>
+
+    <!-- DEPARTMENT PROMPTS -->
+    <div class="card">
+      <h2>Department-Based Coaching Prompts</h2>
+      <div class="footer-note">
+        These prompts update based on the department you select.
+      </div>
+      <textarea id="deptPrompts"></textarea>
+    </div>
+
+    <!-- ACTION PLAN -->
+    <div class="card">
+      <h2>Performance Summary & Action Plan</h2>
+      <textarea id="actionPlan" placeholder="Summarize strengths, focus areas, and next steps..."></textarea>
+    </div>
+
+    <!-- SIGN-OFF -->
+    <div class="card">
+      <h2>Sign-Off</h2>
+      <div class="row">
+        <div class="inline-field">
+          <label>Associate Signature (type name)</label>
+          <input type="text" id="associateSig" />
+        </div>
+        <div class="inline-field">
+          <label>Coach Signature (type name)</label>
+          <input type="text" id="coachSig" />
+        </div>
+      </div>
+      <div class="footer-note">
+        You can screenshot this screen after completion for your records.
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // --- DEPARTMENT PROMPTS (ALL DEPARTMENTS) ---
+
+    const departments = {
+      "Tools": `
+Tools – Coaching Prompts:
+• Power cords secured to fixtures/decking.
+• LED tool island fixture working (where required).
+• Mechanics chests displayed open with collateral.
+• Compressors secured to decking or pallet; safety on blades and heavy items.
+      `,
+      "Storage & Organization": `
+Storage & Organization – Coaching Prompts:
+• Totes have correct lids and "Don’t forget your lid" signage.
+• Displays secured, safety cables on 4'+ bays.
+• Boxes faced toward customer per POG.
+• Long-length shelving SIMS top stock locations updated.
+      `,
+      "Rough Plumbing": `
+Rough Plumbing – Coaching Prompts:
+• Safety cables and shelf stops installed.
+• PVM working and pick ticket programs validated.
+• Open fittings rebagged with correct replacement bags.
+• Color-coordinated packaging zoned; fittings packed down for Pros.
+      `,
+      "Rough Electrical": `
+Rough Electrical – Coaching Prompts:
+• Safety cables installed where required; Blue Dot program used.
+• Wire machine set up: gloves, cutter, tape present.
+• Call buttons functional; displays lit (dimmers, wiring devices, connected home).
+• Return bucket used properly; lockups functional.
+      `,
+      "Paint": `
+Paint – Coaching Prompts:
+• Pathways ADA compliant; cans/buckets stacked no more than two high.
+• Open boxes secured; top-stock buckets stored upside down.
+• Paint can handles flipped forward and faced to paint desk.
+• Every facing has price labels; tape spindles in good condition.
+      `,
+      "Outside Lawn & Garden": `
+Outside Lawn & Garden – Coaching Prompts:
+• Partner with OSLG supervisor for watering coverage.
+• Store front, garden center, corral, and houseplants tables full and neat.
+• Plant Service SOP followed for signage, fixtures, and broken block log.
+      `,
+      "Inside Lawn & Garden": `
+Inside Lawn & Garden – Coaching Prompts:
+• Patio pad not cluttered; only POG-approved cross-merch.
+• Wheelbarrow/carts: corral prioritized, FIFO older product.
+• Watering & pool chemicals: clean, dust-free, full shelves.
+• Garden tools: safety cables, sharp edge graphics, items secured on hooks.
+      `,
+      "OPE": `
+OPE – Coaching Prompts:
+• Tractor/ZTR brand order correct; John Deere premium position.
+• At least one tractor per brand with bagger installed and priced.
+• Walk-behind mowers: handles extended, cords routed, baggers assembled.
+• Gas trimmers and battery handhelds complete, locked, and safe.
+      `,
+      "Millwork": `
+Millwork – Coaching Prompts:
+• Rolling cart bays have gray plywood blocking gaps.
+• Safety arms on faced-out door units; D-dividers in window top stock.
+• Special order displays clean and working with take-with materials.
+• Patio door displays installed per POG, priced correctly.
+      `,
+      "Lumber": `
+Lumber – Coaching Prompts:
+• Gloves and powered equipment safety followed.
+• Retaining poles, chains, and caps installed; loose banding removed.
+• Unsellable lumber culled; aisles swept and clear.
+• Every item priced; label holders used correctly on cradles and cantilevers.
+      `,
+      "Lighting": `
+Lighting – Coaching Prompts:
+• All lighting displays powered; broken ones submitted to ServiceChannel.
+• Correct bulbs installed (frosted vs clear).
+• Product cards and pricing accurate on displays.
+• Lock Out Tag Out followed for any powered work.
+      `,
+      "Home Fashions": `
+Home Fashions – Coaching Prompts:
+• Safety cables and cloud foam blade stops in ceiling fan area.
+• Blind displays operational with valances; SOS backlighting working.
+• Rug tables and hanging rugs show all patterns with correct pricing.
+• Mirror displays present and signed per POG.
+      `,
+      "Hardware": `
+Hardware – Coaching Prompts:
+• Hillman fastener bins zoned; dividers and open boxes staged correctly.
+• Decorative hardware displays full; cabinet hardware bins filled.
+• Electronic lock displays powered, functioning, and priced.
+• Glass cutting center POG/set, PPE, ladder and signage in place.
+      `,
+      "Flooring": `
+Flooring – Coaching Prompts:
+• Gloves and knee protection used as needed; slant display 2x2s installed.
+• Samples full, labeled, and organized; SOS displays "grand opening ready".
+• Stack outs each have sample on table and clear pricing.
+• Rolled goods have inventory control tags and item-labeled top stock.
+      `,
+      "Flex": `
+Flex – Coaching Prompts:
+• Flex buckets stacked 10 high with logos facing out.
+• Lids priced and displayed on metal holder.
+• Sidestacks within limit and red-dot items treated as in/out with no replenishment.
+• Free-standing pricing posts used only for Flex resets.
+      `,
+      "Fashion Plumbing": `
+Fashion Plumbing – Coaching Prompts:
+• Vanities secured with vertical safety cables and tops attached.
+• Display garbage disposers mounted to decking with cable.
+• Faucet, shower, vanity, and toilet seat displays complete and clean.
+• SOS vanities priced correctly (bundled packages) and vignettes fully priced.
+      `,
+      "Cleaning": `
+Cleaning – Coaching Prompts:
+• Liquids checked for leaks; damaged triggers addressed.
+• 2x2 shelf-stops on back beams; top stock secured in boxes or behind stops.
+• Cleaning tool arms set to POG measurements.
+• Trash can lids attached when not in sellable boxes; clearance gaps double faced.
+      `,
+      "Cash Wrap / Front End": `
+Cash Wrap / Front End – Coaching Prompts:
+• Battery center organized with no brand mixing on same shelf.
+• Self-checkout battery racks: correct mix of Energizer and Duracell SKUs.
+• Snack & drink racks follow snack and drink policy (for Pepsi-managed stores).
+      `,
+      "Cabinets & Countertops": `
+Cabinets & Countertops – Coaching Prompts:
+• Vignettes labeled with bin label above standing barcode per SIMS.
+• Faucets operable; hoses coiled and zip-tied out of sight.
+• Pull-out faucets weighted properly; missing/damaged fixtures replaced with like item.
+• SOS ESLs working; cabinet pricing flip books placed on left side.
+      `,
+      "Building Materials": `
+Building Materials – Coaching Prompts:
+• Team lift, PPE, and powered equipment training followed.
+• Drywall bunks have proper PVC protectors and consistent spacers.
+• Damaged drywall and shingles culled; bulk areas clean.
+• Buy in Bulk signage present; black plastic behind masonry where required.
+      `,
+      "Appliances": `
+Appliances – Coaching Prompts:
+• Displays unboxed properly; manuals and accessories bagged and attached.
+• Doors open/close, levelled; powered units in demo mode.
+• ESLs functioning and correctly placed; energy guides on eligible units.
+• Range/OTR walls mapped correctly and captured in closeout photos.
+      `,
+      "General Merchandising": `
+General Merchandising – Coaching Prompts:
+• Front beams solid, back beams used for screw-hole beams.
+• J-bolts, FBMOs, 2x2 stops, pegboard, and Wonderwalls installed to standard.
+• POGs stored in upright pouches with barcodes facing out.
+• Product locator and wayfinding signage consistent and accurate by aisle.
+      `,
+      "General Pricing": `
+General Pricing – Coaching Prompts:
+• Every displayed item without take-with has a bin location.
+• Peg hook labels centered; only left hook priced when two hooks used.
+• Floor-stacked product priced to bottom shadow line.
+• Security loops used for hanging price signs; endcap and ESL best practices followed.
+      `
+    };
+
+    const categories = [
+      {
+        id: "safety",
+        title: "1. Safety & Work Habits",
+        questions: [
+          "Used proper PPE and followed ladder/power equipment safety.",
+          "Kept work area clear of trip hazards and blocked aisles minimally.",
+          "Secured heavy/overhead items per department safety standards."
+        ]
+      },
+      {
+        id: "execution",
+        title: "2. Bay Execution",
+        questions: [
+          "Products zoned, straightened, and fronted to shelf edge.",
+          "Lows & outs addressed where stock is available or documented.",
+          "Damaged/open items removed, processed, or reboxed appropriately."
+        ]
+      },
+      {
+        id: "pricing",
+        title: "3. Pricing & Collateral Accuracy",
+        questions: [
+          "All items in bay have price labels present and readable.",
+          "No obvious price mismatches vs. SIMS scan in serviced area.",
+          "Required signage/collateral present and in good condition."
+        ]
+      },
+      {
+        id: "mapping",
+        title: "4. Mapping & SIMS Accuracy",
+        questions: [
+          "Items match SIMS bay mapping (no obvious mis-mapped product).",
+          "Product locator/aisle markers present and correct for the bay.",
+          "Exceptions noted in MST app closeout comments when needed."
+        ]
+      },
+      {
+        id: "ownership",
+        title: "5. Communication & Ownership",
+        questions: [
+          "Closeout photo (or equivalent) clearly shows entire serviced bay.",
+          "Partnered with vendor/Dept Supervisor when issues were found.",
+          "Captured follow-up needs (IRP, parts, ServiceChannel, etc.)."
+        ]
+      }
+    ];
+
+    // --- RENDER UI ---
+
+    function renderCategories() {
+      const container = document.getElementById("categoriesContainer");
+      container.innerHTML = "";
+      categories.forEach((cat, catIndex) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const title = document.createElement("div");
+        title.className = "category-title";
+        title.textContent = cat.title;
+        card.appendChild(title);
+
+        const help = document.createElement("div");
+        help.className = "footer-note";
+        help.textContent = "Mark Yes / No / N/A and add quick notes if needed.";
+        card.appendChild(help);
+
+        cat.questions.forEach((qText, qIndex) => {
+          const qDiv = document.createElement("div");
+          qDiv.className = "question";
+
+          const qt = document.createElement("div");
+          qt.className = "question-text";
+          qt.textContent = (qIndex + 1) + ". " + qText;
+          qDiv.appendChild(qt);
+
+          const answers = document.createElement("div");
+          answers.className = "answers";
+          ["Yes", "No", "N/A"].forEach(ans => {
+            const label = document.createElement("label");
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = `${cat.id}_q${qIndex}`;
+            radio.value = ans;
+            radio.dataset.category = cat.id;
+            radio.dataset.question = qIndex;
+            radio.addEventListener("change", calculateScores);
+            label.appendChild(radio);
+            label.appendChild(document.createTextNode(ans));
+            answers.appendChild(label);
+          });
+          qDiv.appendChild(answers);
+
+          const notes = document.createElement("input");
+          notes.type = "text";
+          notes.placeholder = "Notes (optional)";
+          notes.className = "notes-input";
+          qDiv.appendChild(notes);
+
+          card.appendChild(qDiv);
+        });
+
+        const footer = document.createElement("div");
+        footer.className = "footer-note";
+        footer.id = `catScore_${cat.id}`;
+        footer.textContent = "Category Score: N/A";
+        card.appendChild(footer);
+
+        container.appendChild(card);
+      });
+    }
+
+    // --- SCORING ---
+
+    function calculateScores() {
+      let totalYes = 0;
+      let totalScored = 0;
+
+      categories.forEach(cat => {
+        let catYes = 0;
+        let catScored = 0;
+        cat.questions.forEach((_, qIndex) => {
+          const radios = document.querySelectorAll(
+            `input[name="${cat.id}_q${qIndex}"]`
+          );
+          let selected = null;
+          radios.forEach(r => {
+            if (r.checked) selected = r.value;
+          });
+          if (selected === "Yes") {
+            catYes++;
+            catScored++;
+          } else if (selected === "No") {
+            catScored++;
+          }
+        });
+
+        totalYes += catYes;
+        totalScored += catScored;
+
+        const catFooter = document.getElementById(`catScore_${cat.id}`);
+        if (catScored > 0) {
+          const pct = Math.round((catYes / catScored) * 100);
+          catFooter.textContent = `Category Score: ${pct}% (${catYes} Yes out of ${catScored} scored)`;
+        } else {
+          catFooter.textContent = `Category Score: N/A`;
+        }
+      });
+
+      const summary = document.getElementById("scoreSummary");
+
+      if (totalScored === 0) {
+        summary.innerHTML = "Answer some questions below to calculate scores.";
+        return;
+      }
+
+      const overallPct = Math.round((totalYes / totalScored) * 100);
+      let colorClass = "badge-gray";
+      let colorLabel = "N/A";
+
+      if (overallPct >= 90) {
+        colorClass = "badge-green";
+        colorLabel = "Green";
+      } else if (overallPct >= 80) {
+        colorClass = "badge-yellow";
+        colorLabel = "Yellow";
+      } else {
+        colorClass = "badge-red";
+        colorLabel = "Red";
+      }
+
+      summary.innerHTML = `
+        <div>
+          <span class="score-text"><strong>Overall Score:</strong> ${overallPct}%</span>
+          &nbsp;
+          <span class="badge ${colorClass}">${colorLabel}</span>
+        </div>
+        <div class="footer-note">
+          Based on ${totalYes} Yes out of ${totalScored} scored questions.
+        </div>
+      `;
+    }
+
+    // --- DEPARTMENT PROMPTS ---
+
+    function updateDeptPrompts() {
+      const deptSelect = document.getElementById("department");
+      const promptsArea = document.getElementById("deptPrompts");
+      const deptName = deptSelect.value;
+      promptsArea.value = (departments[deptName] || "").trim();
+    }
+
+    // --- INIT ---
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderCategories();
+      updateDeptPrompts();
+      document
+        .getElementById("department")
+        .addEventListener("change", updateDeptPrompts);
+    });
+  </script>
+</body>
+</html>
